@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Add User{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Add User</h1></div></div>
+<div class="card">
+  <form method="post" class="form-grid">
+    <div class="field">
+      <label for="name">Name *</label>
+      <input id="name" name="name" required>
+    </div>
+    <div class="field">
+      <label for="email">Email *</label>
+      <input id="email" type="email" name="email" required>
+    </div>
+    <div class="field">
+      <label for="password">Password *</label>
+      <input id="password" type="password" name="password" required>
+    </div>
+    <div class="field">
+      <label for="role">Role *</label>
+      <select id="role" name="role" required onchange="toggleDepartmentField()">
+        <option value="student">Student</option>
+        <option value="faculty">Faculty Coordinator</option>
+      </select>
+    </div>
+    <div class="field" id="studentDepartmentField">
+      <label for="studentDepartment">Department</label>
+      <input id="studentDepartment" name="department">
+    </div>
+    <div class="field" id="facultyDepartmentField" style="display:none">
+      <label for="facultyDepartment">Faculty *</label>
+      <select id="facultyDepartment" name="department" disabled>
+        <option value="">Select Faculty</option>
+        {% for faculty_name in faculties %}
+        <option value="{{ faculty_name }}">{{ faculty_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field full actions">
+      <button class="btn btn-primary">Save User</button>
+      <a class="btn btn-secondary" href="{{ url_for('admin_users') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+<script>
+function toggleDepartmentField() {
+  const isFaculty = document.getElementById('role').value === 'faculty';
+  const studentField = document.getElementById('studentDepartmentField');
+  const studentInput = document.getElementById('studentDepartment');
+  const facultyField = document.getElementById('facultyDepartmentField');
+  const facultySelect = document.getElementById('facultyDepartment');
+
+  studentField.style.display = isFaculty ? 'none' : 'block';
+  studentInput.disabled = isFaculty;
+  facultyField.style.display = isFaculty ? 'block' : 'none';
+  facultySelect.disabled = !isFaculty;
+  facultySelect.required = isFaculty;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Send Notification{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Send Notification</h1>
+    <div class="muted">Send an in-app announcement to students, faculty, or both.</div>
+  </div>
+</div>
+
+<div class="card notification-card">
+  <form method="post" class="form-grid notification-form">
+    <fieldset class="field full recipient-options">
+      <legend>Send to *</legend>
+      <label class="recipient-option">
+        <input type="checkbox" name="send_to_student" {% if request.method == 'GET' or request.form.get('send_to_student') == 'on' %}checked{% endif %}>
+        <span>All students</span>
+      </label>
+      <label class="recipient-option">
+        <input type="checkbox" name="send_to_faculty" {% if request.method == 'GET' or request.form.get('send_to_faculty') == 'on' %}checked{% endif %}>
+        <span>All faculty</span>
+      </label>
+    </fieldset>
+    <div class="field full">
+      <label for="subject">Subject *</label>
+      <input id="subject" name="subject" required maxlength="200" value="{{ request.form.get('subject', '') }}">
+    </div>
+    <div class="field full">
+      <label for="message">Notification description *</label>
+      <textarea id="message" name="message" required maxlength="10000" rows="8" placeholder="Write a notification for the selected recipients...">{{ request.form.get('message', '') }}</textarea>
+    </div>
+    <div class="field full actions">
+      <button type="submit" class="btn btn-primary">Send Notification</button>
+      <a class="btn btn-secondary" href="{{ url_for('admin_dashboard') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

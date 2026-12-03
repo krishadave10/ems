@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+{% block title %}Manage Events{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Manage Events</h1>
+    <div class="muted">Manage events, coordinators, and student registration categories.</div>
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('add_event') }}">+ Create Event</a>
+</div>
+
+<div class="event-summary-grid">
+  <div class="event-summary-card">
+    <span>All Events</span>
+    <strong>{{ events|length }}</strong>
+  </div>
+  <div class="event-summary-card">
+    <span>Upcoming</span>
+    <strong>{{ events|selectattr('status', 'equalto', 'Upcoming')|list|length }}</strong>
+  </div>
+  <div class="event-summary-card">
+    <span>Ongoing</span>
+    <strong>{{ events|selectattr('status', 'equalto', 'Ongoing')|list|length }}</strong>
+  </div>
+  <div class="event-summary-card">
+    <span>Completed</span>
+    <strong>{{ events|selectattr('status', 'equalto', 'Completed')|list|length }}</strong>
+  </div>
+</div>
+
+{% if duplicate_slots %}
+<div class="card conflict-warning">
+  <div class="conflict-warning-heading">
+    <span class="conflict-icon">!</span>
+    <div>
+      <h3>Existing Venue/Time Conflicts</h3>
+      <span>{{ duplicate_slots|length }} conflict{% if duplicate_slots|length != 1 %}s{% endif %} need attention</span>
+    </div>
+  </div>
+  <p class="muted">The following slots already contain multiple events. Resolve or delete duplicate events to avoid scheduling conflicts.</p>
+  <ul>
+    {% for slot in duplicate_slots %}
+    <li>
+      <strong>{{ slot.venue }}</strong> — {{ slot.event_date }} at {{ slot.event_time }}
+      ({{ slot.event_count }} events: {{ slot.titles }})
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<div class="card event-list-card">
+  <div class="event-list-toolbar">
+    <div>
+      <h2>Event List</h2>
+      <span class="muted">Search and filter scheduled events</span>
+    </div>
+    <div class="event-list-controls">
+      <input type="search" id="eventSearch" placeholder="Search event or venue" aria-label="Search events">
+      <select id="eventStatusFilter" aria-label="Filter by status">
+        <option value="">All statuses</option>
+        <option value="Upcoming">Upcoming</option>
+        <option value="Ongoing">Ongoing</option>
+        <option value="Completed">Completed</option>
+      </select>
+    </div>
+  </div>
+  <div class="table-wrap events-table-card">
+  <table class="table">
+    <thead>
+      <tr><th>Event</th><th>Department</th><th>Event Type</th><th>Date</th><th>Faculty Coordinator</th><th>Status</th><th>Registration Categories</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+      {% for e in events %}
+        {% set matching_faculty = faculty_users if not e.coordinator_department else faculty_users|selectattr('department', 'equalto', e.coordinator_department)|list %}
+        <tr data-event-title="{{ e.title|lower }}" data-event-venue="{{ e.venue|lower }}" data-event-status="{{ e.status }}">
+          <td>
+            <div class="event-name-cell">
+              <span class="event-name-mark">{{ e.title[0]|upper }}</span>
+              <div><b>{{ e.title }}</b><div class="muted">{{ e.venue }}</div></div>
+            </div>
+          </td>
+          <td><span class="table-secondary">{{ e.department }}</span></td>
+          <td><span class="category-pill">{{ e.category_name or 'No category' }}</span></td>
+          <td><b class="date-primary">{{ e.event_date }}</b><div class="muted">{{ e.event_time }}</div></td>
+          <td>
+            <div>{{ e.faculty_name or 'Not assigned' }}</div>
+            <form method="post" action="{{ url_for('assign_event_faculty', event_id=e.id) }}" class="inline-form" style="margin-top:8px">
+              <div class="field">
+                <label for="coordinator-faculty-{{ e.id }}">Coordinator faculty</label>
+                <select id="coordinator-faculty-{{ e.id }}" name="coordinator_department" class="coordinator-faculty-select" required>
+                  <option value="" disabled {% if not e.coordinator_department %}selected{% endif %}>Select faculty</option>
+                  {% for faculty_name in faculties %}
+                    <option value="{{ faculty_name }}" {% if e.coordinator_department == faculty_name %}selected{% endif %}>{{ faculty_name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="field">
+                <label for="faculty-{{ e.id }}">Assign / change coordinator</label>
+                <select id="faculty-{{ e.id }}" name="faculty_id" class="assigned-faculty-select" required>
+                  <option value="" disabled {% if not e.faculty_id %}selected{% endif %}>Select faculty</option>
+                  {% for faculty_user in faculty_users %}
+                    <option value="{{ faculty_user.id }}" data-department="{{ faculty_user.department }}" {% if e.faculty_id == faculty_user.id %}selected{% endif %}>{{ faculty_user.name }} · {{ faculty_user.department }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <button class="btn btn-secondary btn-sm coordinator-save" type="submit">Save</button>
+            </form>
+          </td>
+          <td><span class="badge badge-{{ e.status|lower }}">{{ e.status }}</span></td>
+          <td>
+            <details>
+              <summary>Set categories ({{ event_options.get(e.id, [])|length }})</summary>
+              <form method="post" action="{{ url_for('update_event_registration_options',event_id=e.id) }}">
+                <div class="field">
+                  <label>One category per line</label>
+                  <textarea name="registration_options" required maxlength="3000" rows="5">{{ event_options.get(e.id, [])|join('\n') }}</textarea>
+                  <small class="muted">Add "Other" as a line if students should be able to select it. Students cannot add their own options. For team options, start the name with "Group ".</small>
+                </div>
+                <button class="btn btn-primary btn-sm" type="submit">Save Categories</button>
+              </form>
+            </details>
+          </td>
+          <td><a data-confirm="Delete this event?" class="btn btn-danger btn-sm" href="{{ url_for('delete_event',event_id=e.id) }}">Delete</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="8" class="empty">No events created.</td></tr>
+      {% endfor %}
+      <tr id="eventNoResults" style="display:none">
+        <td colspan="8" class="empty">No events match your search.</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<script>
+const eventSearch = document.getElementById('eventSearch');
+const eventStatusFilter = document.getElementById('eventStatusFilter');
+const eventRows = Array.from(document.querySelectorAll('.events-table-card tbody tr[data-event-title]'));
+const eventNoResults = document.getElementById('eventNoResults');
+
+function filterEventList() {
+  const query = eventSearch.value.trim().toLowerCase();
+  const status = eventStatusFilter.value;
+  let visibleCount = 0;
+
+  eventRows.forEach((row) => {
+    const matchesSearch = !query ||
+      row.dataset.eventTitle.includes(query) ||
+      row.dataset.eventVenue.includes(query);
+    const matchesStatus = !status || row.dataset.eventStatus === status;
+    const visible = matchesSearch && matchesStatus;
+    row.style.display = visible ? '' : 'none';
+    if (visible) visibleCount++;
+  });
+
+  eventNoResults.style.display = visibleCount ? 'none' : '';
+}
+
+eventSearch.addEventListener('input', filterEventList);
+eventStatusFilter.addEventListener('change', filterEventList);
+
+document.querySelectorAll('.inline-form').forEach((form) => {
+  const facultySelect = form.querySelector('.coordinator-faculty-select');
+  const accountSelect = form.querySelector('.assigned-faculty-select');
+  const saveButton = form.querySelector('.coordinator-save');
+  if (!facultySelect || !accountSelect) return;
+
+  function filterCoordinatorAccounts() {
+    let visibleCount = 0;
+    for (const option of accountSelect.options) {
+      if (!option.value) continue;
+      const matches = option.dataset.department === facultySelect.value;
+      option.hidden = !matches;
+      option.disabled = !matches;
+      if (matches) visibleCount++;
+      if (!matches && option.selected) accountSelect.value = '';
+    }
+
+    const selectedStillValid = accountSelect.selectedOptions.length &&
+      accountSelect.selectedOptions[0].dataset.department === facultySelect.value;
+    if (!selectedStillValid) accountSelect.value = '';
+
+    if (saveButton) saveButton.disabled = visibleCount === 0;
+  }
+
+  facultySelect.addEventListener('change', filterCoordinatorAccounts);
+  filterCoordinatorAccounts();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,269 @@
+{% extends 'base.html' %}
+{% block title %}Create Event{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Create Event</h1>
+    <div class="muted">Enter event details and assign a faculty coordinator.</div>
+  </div>
+</div>
+
+<div class="card event-form-card">
+  <div class="event-form-heading">
+    <div>
+      <b>Event Information</b>
+      <span class="muted">Complete the required details before creating the event.</span>
+    </div>
+  </div>
+<form method="post" class="form-grid">
+
+  <div class="field">
+    <label>Event Name *</label>
+    <input name="title" required placeholder="Enter event name">
+  </div>
+
+  <div class="field">
+    <label>Category *</label>
+    <select name="category_id" id="category_id" required onchange="toggleCustomCategory()">
+      <option value="">Select category</option>
+      {% for c in categories %}
+      <option value="{{ c.id }}">{{ c.name }}</option>
+      {% endfor %}
+      <option value="other">+ Add New Category</option>
+    </select>
+  </div>
+
+  <div class="field" id="customCategoryField" style="display:none;">
+    <label>New Category Name *</label>
+    <input type="text" name="custom_category" id="customCategory" maxlength="100" placeholder="Enter new category name">
+  </div>
+
+  <div class="field full">
+    <label>Student Registration Categories *</label>
+    <textarea name="registration_options" required maxlength="3000" rows="5" placeholder="Running&#10;Long Jump&#10;Javelin Throw"></textarea>
+    <small class="muted">Enter one option per line. Only these options will appear in registration for this event. Add "Other" here if you want students to select it. Students can select Admin-added options but cannot add their own. For team events, start the option with "Group " (for example: Group Dance).</small>
+  </div>
+
+  <div class="field">
+    <label>Department *</label>
+    <select name="department" required>
+      <option value="">Select Department</option>
+      <option value="{{ all_departments }}">All Departments (All Faculties)</option>
+      {% for faculty_name in faculties %}
+      <option value="{{ faculty_name }}">{{ faculty_name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="field">
+    <label>Date *</label>
+    <input type="date" name="event_date" id="event_date" min="{{ min_event_date }}" required>
+    <small class="muted">Event date must be at least 5 days from today.</small>
+  </div>
+
+  <div class="field">
+    <label>Time *</label>
+    <input type="time" name="event_time" id="event_time" required>
+    <small class="muted">Choose a free slot below or enter another time.</small>
+  </div>
+
+  <div class="field">
+    <label>Venue *</label>
+    <select name="venue" id="venue" required onchange="toggleCustomVenue()">
+      <option value="">Select Venue</option>
+      <option value="Pran Jivan">Pran Jivan</option>
+      <option value="Hirak Hall">Hirak Hall</option>
+      <option value="Mandapam">Mandapam</option>
+      <option value="Morarji Desai">Morarji Desai</option>
+      <option value="Mahadev Desai Samaj Sankul">Mahadev Desai Samaj Sankul</option>
+      <option value="Adivasi Bhavan">Adivasi Bhavan</option>
+      <option value="Other">Other</option>
+    </select>
+  </div>
+
+  <div class="field" id="customVenueField" style="display:none;">
+    <label>Custom Venue *</label>
+    <input type="text" name="custom_venue" id="customVenue" placeholder="Enter venue name">
+  </div>
+
+  <div class="field full availability-panel">
+    <div class="availability-panel-heading">
+      <label>Venue Availability</label>
+      <div id="availabilityMessage" class="muted">Select a date and venue to check availability.</div>
+    </div>
+    <div id="bookedTimeSlots" class="time-slot-grid" aria-label="Available and booked time slots"></div>
+  </div>
+
+  <div class="field">
+    <label>Coordinator Faculty *</label>
+    <select name="coordinator_department" required>
+      <option value="" selected disabled>Select Coordinator Faculty</option>
+      {% for faculty_name in faculties %}
+      <option value="{{ faculty_name }}">{{ faculty_name }}</option>
+      {% endfor %}
+    </select>
+    <small class="muted">Choose the faculty responsible for coordinating this event.</small>
+  </div>
+
+  <div class="field">
+    <label for="faculty_id">Assigned Faculty Coordinator *</label>
+    <select id="faculty_id" name="faculty_id" required>
+      <option value="" selected disabled>Select a faculty coordinator</option>
+      {% for faculty_user in faculty_users %}
+      <option value="{{ faculty_user.id }}" data-department="{{ faculty_user.department }}">{{ faculty_user.name }} · {{ faculty_user.department }}</option>
+      {% endfor %}
+    </select>
+    <small class="muted">Only this faculty account can manage the event and its registrations.</small>
+  </div>
+
+  <div class="field full">
+    <label>Description</label>
+    <textarea name="description" placeholder="Event information..."></textarea>
+  </div>
+
+  <div class="field full actions">
+    <button type="submit" class="btn btn-primary">Create Event</button>
+    <a class="btn btn-secondary" href="{{ url_for('admin_events') }}">Cancel</a>
+  </div>
+</form>
+</div>
+
+<script>
+function toggleCustomCategory() {
+  const select = document.getElementById('category_id');
+  const field = document.getElementById('customCategoryField');
+  const input = document.getElementById('customCategory');
+  const isOther = select.value === 'other';
+  field.style.display = isOther ? 'block' : 'none';
+  input.required = isOther;
+  if (!isOther) input.value = '';
+}
+
+function toggleCustomVenue() {
+  const select = document.getElementById('venue');
+  const field = document.getElementById('customVenueField');
+  const input = document.getElementById('customVenue');
+  const isOther = select.value === 'Other';
+  field.style.display = isOther ? 'block' : 'none';
+  input.required = isOther;
+  if (!isOther) input.value = '';
+}
+
+const coordinatorDepartment = document.querySelector('select[name="coordinator_department"]');
+const facultyCoordinator = document.getElementById('faculty_id');
+const eventDate = document.getElementById('event_date');
+const eventTime = document.getElementById('event_time');
+const venueSelect = document.getElementById('venue');
+const customVenueInput = document.getElementById('customVenue');
+const availabilityMessage = document.getElementById('availabilityMessage');
+const bookedTimeSlots = document.getElementById('bookedTimeSlots');
+
+function getSelectedVenue() {
+  return venueSelect.value === 'Other'
+    ? customVenueInput.value.trim()
+    : venueSelect.value;
+}
+
+function timeLabel(time) {
+  const [hour, minute] = time.split(':').map(Number);
+  const suffix = hour >= 12 ? 'PM' : 'AM';
+  const displayHour = hour % 12 || 12;
+  return `${displayHour}:${String(minute).padStart(2, '0')} ${suffix}`;
+}
+
+async function checkAvailability() {
+  const date = eventDate.value;
+  const venue = getSelectedVenue();
+  const time = eventTime.value;
+
+  bookedTimeSlots.innerHTML = '';
+  if (!date || !venue) {
+    availabilityMessage.textContent = 'Select a date and venue to check availability.';
+    availabilityMessage.className = 'muted';
+    return;
+  }
+
+  availabilityMessage.textContent = 'Checking availability...';
+  availabilityMessage.className = 'muted';
+
+  try {
+    const params = new URLSearchParams({ date, venue });
+    if (time) params.set('time', time);
+    const response = await fetch(`{{ url_for('event_availability') }}?${params}`);
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Unable to check availability.');
+    }
+
+    const slots = [];
+    for (let hour = 8; hour <= 18; hour++) {
+      slots.push(`${String(hour).padStart(2, '0')}:00`);
+      if (hour < 18) slots.push(`${String(hour).padStart(2, '0')}:30`);
+    }
+
+    const bookedMap = new Map(data.booked_times.map(item => [item.time, item.title]));
+    for (const slot of slots) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'time-slot';
+      button.textContent = timeLabel(slot);
+      if (bookedMap.has(slot)) {
+        button.disabled = true;
+        button.title = `Booked: ${bookedMap.get(slot)}`;
+        button.classList.add('time-slot-booked');
+      } else {
+        button.addEventListener('click', () => {
+          eventTime.value = slot;
+          checkAvailability();
+        });
+      }
+      if (time === slot) button.classList.add('time-slot-selected');
+      bookedTimeSlots.appendChild(button);
+    }
+
+    if (time) {
+      if (data.available) {
+        availabilityMessage.textContent = `${timeLabel(time)} is available for ${venue}.`;
+        availabilityMessage.className = 'availability-available';
+      } else {
+        const conflict = data.booked_times.find(item => item.time === time);
+        availabilityMessage.textContent = `${timeLabel(time)} is already booked for ${venue}${conflict ? ` (${conflict.title})` : ''}. Please choose another slot.`;
+        availabilityMessage.className = 'availability-booked';
+      }
+    } else if (data.booked_times.length) {
+      availabilityMessage.textContent = `${data.booked_times.length} slot(s) are already booked for ${venue} on ${date}.`;
+      availabilityMessage.className = 'availability-booked';
+    } else {
+      availabilityMessage.textContent = `No booked slots found for ${venue} on ${date}.`;
+      availabilityMessage.className = 'availability-available';
+    }
+  } catch (error) {
+    availabilityMessage.textContent = error.message;
+    availabilityMessage.className = 'availability-booked';
+  }
+}
+
+function filterFacultyCoordinators() {
+  for (const option of facultyCoordinator.options) {
+    if (!option.value) continue;
+    const matchesDepartment = option.dataset.department === coordinatorDepartment.value;
+    option.hidden = !matchesDepartment;
+    option.disabled = !matchesDepartment;
+    if (!matchesDepartment && option.selected) facultyCoordinator.value = '';
+  }
+}
+
+coordinatorDepartment.addEventListener('change', filterFacultyCoordinators);
+filterFacultyCoordinators();
+
+eventDate.addEventListener('change', checkAvailability);
+venueSelect.addEventListener('change', () => {
+  toggleCustomVenue();
+  checkAvailability();
+});
+customVenueInput.addEventListener('input', checkAvailability);
+eventTime.addEventListener('change', checkAvailability);
+
+</script>
+{% endblock %}
