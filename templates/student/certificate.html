@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#7f3c2f">
+  <title>Certificate - {{ student.name }} | {{ event.title }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Great+Vibes&family=Noto+Serif+Gujarati:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    body.certificate-body {
+      background: #eae2d5;
+      padding: 30px 16px;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', serif;
+    }
+
+    .cert-controls {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+      width: min(940px, 96vw);
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cert-frame {
+      width: min(940px, 96vw);
+      background: #fffdf8;
+      border: 12px double #7f3c2f;
+      padding: 38px 46px;
+      box-shadow: 0 16px 45px rgba(60, 32, 22, 0.18);
+      position: relative;
+      text-align: center;
+      box-sizing: border-box;
+      border-radius: 4px;
+    }
+
+    .cert-inner-border {
+      border: 2px solid #c48a4e;
+      padding: 26px 30px;
+      position: relative;
+    }
+
+    .cert-inner-border::before, .cert-inner-border::after {
+      content: "✦";
+      position: absolute;
+      color: #c48a4e;
+      font-size: 16px;
+    }
+    .cert-inner-border::before { top: 6px; left: 8px; }
+    .cert-inner-border::after { bottom: 6px; right: 8px; }
+
+    .cert-header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+
+    .cert-logo {
+      width: 72px;
+      height: 72px;
+      object-fit: contain;
+    }
+
+    .cert-univ-name h2 {
+      margin: 0;
+      font-family: 'Noto Serif Gujarati', Georgia, serif;
+      color: #5f291f;
+      font-size: 26px;
+      letter-spacing: 0.02em;
+    }
+
+    .cert-univ-name p {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: #7f3c2f;
+      letter-spacing: 0.2em;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .cert-divider {
+      width: 140px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #c48a4e, transparent);
+      margin: 14px auto 16px;
+    }
+
+    .cert-title-badge {
+      font-family: 'Cinzel', serif;
+      font-size: 26px;
+      color: #7f3c2f;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin: 8px 0 16px;
+    }
+
+    .cert-subtitle {
+      font-size: 14px;
+      color: #6a5e55;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-weight: 600;
+    }
+
+    .recipient-name {
+      font-family: 'Noto Serif Gujarati', Georgia, serif;
+      font-size: 34px;
+      color: #472018;
+      font-weight: 700;
+      margin: 12px 0 8px;
+      border-bottom: 2px solid rgba(196, 138, 78, 0.4);
+      display: inline-block;
+      padding: 0 28px 4px;
+    }
+
+    .cert-body-text {
+      font-size: 15px;
+      line-height: 1.85;
+      color: #433932;
+      max-width: 760px;
+      margin: 14px auto 20px;
+    }
+
+    .cert-event-title {
+      font-size: 21px;
+      font-weight: 800;
+      color: #7f3c2f;
+      display: block;
+      margin: 4px 0;
+      font-family: 'Noto Serif Gujarati', Georgia, serif;
+    }
+
+    .cert-rank-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      background: #fdf3dc;
+      border: 1px solid #ecc987;
+      border-radius: 999px;
+      color: #885c18;
+      font-weight: 800;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .cert-footer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      align-items: flex-end;
+      margin-top: 32px;
+      padding-top: 18px;
+      border-top: 1px dashed rgba(196, 138, 78, 0.4);
+    }
+
+    .sign-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .sign-line {
+      width: 160px;
+      border-top: 1px solid #756d66;
+      margin-top: 28px;
+    }
+
+    .sign-box span {
+      font-size: 12px;
+      font-weight: 700;
+      color: #433932;
+    }
+
+    .sign-box small {
+      font-size: 10px;
+      color: #7f746b;
+    }
+
+    .cert-seal {
+      width: 68px;
+      height: 68px;
+      border: 2px dashed #c48a4e;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      margin: 0 auto;
+      color: #7f3c2f;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 4px;
+    }
+
+    .cert-meta-code {
+      margin-top: 20px;
+      font-size: 11px;
+      color: #8f8379;
+      letter-spacing: 0.08em;
+    }
+
+    @media print {
+      body.certificate-body {
+        background: #fff;
+        padding: 0;
+      }
+      .cert-controls {
+        display: none !important;
+      }
+      .cert-frame {
+        width: 100%;
+        box-shadow: none;
+        border: 8px double #7f3c2f;
+        padding: 24px 30px;
+      }
+      @page {
+        size: landscape A4;
+        margin: 1cm;
+      }
+    }
+  </style>
+</head>
+<body class="certificate-body">
+  <div class="cert-controls">
+    <a class="btn btn-secondary" href="{{ url_for('my_registrations') }}">
+      &larr; Back to My Registrations
+    </a>
+    <button class="btn btn-primary" onclick="window.print()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 6 2 18 2 18 9"></polyline>
+        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+        <rect x="6" y="14" width="12" height="8"></rect>
+      </svg>
+      Print / Save as PDF
+    </button>
+  </div>
+
+  <div class="cert-frame">
+    <div class="cert-inner-border">
+      <div class="cert-header">
+        <img class="cert-logo" src="{{ url_for('static', filename='img/gvp-logo.png') }}" alt="Gujarat Vidyapith Emblem">
+        <div class="cert-univ-name">
+          <h2>ગુજરાત વિદ્યાપીઠ</h2>
+          <p>GUJARAT VIDYAPITH · AHMEDABAD</p>
+        </div>
+      </div>
+
+      <div class="cert-divider"></div>
+
+      <div class="cert-title-badge">{{ cert_type }}</div>
+      <div class="cert-subtitle">This certificate is proudly awarded to</div>
+
+      <div class="recipient-name">{{ student.name }}</div>
+
+      <div class="cert-body-text">
+        of <b>Department of {{ student.department or 'Campus Studies' }}</b> for active participation and commendable involvement in
+        <span class="cert-event-title">{{ event.title }}</span>
+        conducted under the auspices of <b>{{ event.category_name or 'Campus Events' }}</b> on <b>{{ event.event_date }}</b> at <b>{{ event.venue }}</b>.
+      </div>
+
+      {% if position %}
+        <div>
+          <span class="cert-rank-badge">
+            🏆 Awarded Position: {{ position }}
+          </span>
+        </div>
+      {% endif %}
+
+      <div class="cert-footer-grid">
+        <div class="sign-box">
+          <div class="sign-line"></div>
+          <span>{{ event.faculty_name or 'Faculty Coordinator' }}</span>
+          <small>Event Faculty In-charge</small>
+        </div>
+
+        <div>
+          <div class="cert-seal">
+            <span>OFFICIAL<br>GVP EMS<br>SEAL</span>
+          </div>
+        </div>
+
+        <div class="sign-box">
+          <div class="sign-line"></div>
+          <span>Registrar / Coordinator</span>
+          <small>Gujarat Vidyapith</small>
+        </div>
+      </div>
+
+      <div class="cert-meta-code">
+        Certificate Code: <b>{{ cert_code }}</b> · Issued via GVP Event Management System
+      </div>
+    </div>
+  </div>
+</body>
+</html>

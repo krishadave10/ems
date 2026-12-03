@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% block title %}Event Details{% endblock %}
+{% block content %}
+<div class="hero event-detail-hero">
+  <span class="badge badge-{{ event.status|lower }}">{{ event.status }}</span>
+  <h1>{{ event.title }}</h1>
+  <p>{{ event.description or 'No description provided.' }}</p>
+</div>
+
+<div class="two-col section">
+  <div class="card">
+    <h3>Event Details</h3>
+    <div class="meta">
+      🏛 Department: {{ event.department }}<br>
+      📌 Event Type: {{ event.category_name or 'General' }}<br>
+      📅 Date: {{ event.event_date }}<br>
+      ⏰ Time: {{ event.event_time }}<br>
+      📍 Venue: {{ event.venue }}<br>
+      👨‍🏫 Coordinator Faculty: {{ event.faculty_name or 'TBA' }}
+    </div>
+
+    {% for registration in registrations %}
+      <div class="flash flash-success" style="margin-top:18px">
+        Registered: {{ registration.event_category }} — {{ registration.event_activity }}
+        <span class="badge badge-{{ registration.status|lower }}">{{ registration.status }}</span>
+      </div>
+      {% if registration.status == 'Pending' %}
+      <form method="post" action="{{ url_for('unregister_event', registration_id=registration.id) }}" style="margin-top:12px" onsubmit="return confirm('Cancel this pending registration?');">
+        <button class="btn btn-danger" type="submit">Unregister This Activity</button>
+      </form>
+      {% endif %}
+    {% endfor %}
+    {% if event.status != 'Completed' and registration_closed %}
+      <div class="flash flash-warning" style="margin-top:18px">Registration Closed — registration closes one day before the event.</div>
+    {% elif event.status != 'Completed' and registration_options %}
+      <button class="btn btn-primary" type="button" id="show-registration-form" aria-expanded="false" aria-controls="event-registration-form" style="margin-top:18px">
+        {% if registrations %}Register for Another Activity{% else %}Register{% endif %}
+      </button>
+      <form method="post" action="{{ url_for('register_event', event_id=event.id) }}" class="event-registration-form" id="event-registration-form" hidden>
+        <h3>Event Registration</h3>
+        <div class="field">
+          <label for="event-activity">Event Category *</label>
+          <select id="event-activity" name="event_activity" required onchange="toggleTeamFields()">
+            <option value="">Select event category</option>
+            {% for option in registration_options %}
+            <option value="{{ option.name }}">{{ option.name }}</option>
+            {% endfor %}
+          </select>
+          <small class="muted">You can register in up to 3 different event categories.</small>
+        </div>
+        <div class="field">
+          <label id="leader-name-label" for="leader-name">Student Name</label>
+          <input id="leader-name" value="{{ current_user['name'] }}" readonly>
+        </div>
+        <div class="field">
+          <label id="leader-roll-label" for="leader-roll-number">Student Roll Number *</label>
+          <input id="leader-roll-number" name="leader_roll_number" required maxlength="40" autocomplete="off">
+        </div>
+        <div id="team-fields" hidden>
+          <div class="field">
+            <label for="team-name">Team Name *</label>
+            <input id="team-name" name="team_name" maxlength="100" disabled>
+          </div>
+          {% for member_number in range(1, 4) %}
+          <fieldset class="registration-member">
+            <legend>Team Member {{ member_number }}</legend>
+            <div class="field">
+              <label for="member-{{ member_number }}-name">Name *</label>
+              <input id="member-{{ member_number }}-name" name="member_{{ member_number }}_name" maxlength="100" disabled>
+            </div>
+            <div class="field">
+              <label for="member-{{ member_number }}-roll">Roll Number *</label>
+              <input id="member-{{ member_number }}-roll" name="member_{{ member_number }}_roll_number" maxlength="40" disabled>
+            </div>
+          </fieldset>
+          {% endfor %}
+        </div>
+        <button class="btn btn-primary" type="submit">Submit Registration</button>
+      </form>
+    {% elif event.status != 'Completed' %}
+      <div class="flash flash-warning" style="margin-top:18px">Registration categories have not been added by Admin yet.</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h3>Event Updates</h3>
+    {% for update in updates %}
+      <div class="pill" style="display:block;margin:8px 0">
+        <b>{{ update.created_at }}</b><br>{{ update.message }}
+      </div>
+    {% else %}
+      <div class="empty">No updates yet.</div>
+    {% endfor %}
+  </div>
+</div>
+
+<section class="card section">
+  <h3>Results</h3>
+  {% for result in results %}
+    <div class="pill" style="display:block;margin:8px 0">
+      <b>{{ result.position }}</b>
+      {% if result.team_name %}<br>Team: {{ result.team_name }}{% endif %}
+      {% if result.student_name %}<br>Student: {{ result.student_name }}{% endif %}
+      {% if result.remarks %}<div class="muted">{{ result.remarks }}</div>{% endif %}
+    </div>
+  {% else %}
+    <div class="empty">No result is published for you yet.</div>
+  {% endfor %}
+</section>
+
+<script>
+document.getElementById('show-registration-form')?.addEventListener('click', function () {
+  const form = document.getElementById('event-registration-form');
+  form.hidden = false;
+  this.hidden = true;
+  this.setAttribute('aria-expanded', 'true');
+  form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+function toggleTeamFields() {
+  const activitySelect = document.getElementById('event-activity');
+  const isTeam = activitySelect && activitySelect.value.startsWith('Group ');
+  const teamFields = document.getElementById('team-fields');
+  document.getElementById('leader-name-label').textContent = isTeam
+    ? 'Team Leader Name'
+    : 'Student Name';
+  document.getElementById('leader-roll-label').textContent = isTeam
+    ? 'Team Leader Roll Number *'
+    : 'Student Roll Number *';
+  teamFields.hidden = !isTeam;
+  teamFields.querySelectorAll('input').forEach((input) => {
+    input.disabled = !isTeam;
+    input.required = isTeam;
+  });
+}
+</script>
+{% endblock %}

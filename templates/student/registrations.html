@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}My Registrations{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>My Registrations</h1></div></div>
+<div class="card table-wrap">
+  <table class="table">
+    <thead>
+      <tr><th>Event</th><th>Date</th><th>Event Category / Choice</th><th>Register As</th><th>Status</th><th>Result</th><th>Feedback</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+      {% for r in registrations %}
+      <tr>
+        <td>{{ r.title }}{% if r.team_name %}<div class="muted">{{ r.team_name }}</div>{% endif %}</td>
+        <td>{{ r.event_date }}</td>
+        <td>{{ r.event_category }}<br>{{ r.event_activity }}</td>
+        <td>{{ 'Group' if r.registration_mode == 'Team' else 'Solo' }}</td>
+        <td><span class="badge badge-{{ r.status|lower }}">{{ r.status }}</span></td>
+        <td>{% if r.result_summary %}<b>{{ r.result_summary }}</b>{% else %}<span class="muted">Not published</span>{% endif %}</td>
+        <td>{% if r.event_status=='Completed' and r.status=='Approved' %}{% if r.feedback_id %}<span class="badge badge-approved">Submitted</span><br><a class="btn btn-secondary btn-sm" href="{{ url_for('student_feedback',event_id=r.event_id) }}">Update feedback</a>{% else %}<a class="btn btn-secondary btn-sm" href="{{ url_for('student_feedback',event_id=r.event_id) }}">Submit feedback</a>{% endif %}{% else %}-{% endif %}</td>
+        <td>{% if r.status=='Approved' %}<a class="btn btn-secondary btn-sm" href="{{ url_for('student_event',event_id=r.event_id) }}">View</a>{% elif r.status=='Pending' %}<a class="btn btn-secondary btn-sm" href="{{ url_for('student_event',event_id=r.event_id) }}">View / Unregister</a>{% else %}-{% endif %}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="empty">No registrations.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
