@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>My Account Profile</h1>
+    <div class="muted">Manage your personal details and security password.</div>
+  </div>
+</div>
+
+<div class="two-col">
+  <div>
+    <!-- Profile Edit Form -->
+    <div class="card">
+      <h3 style="font-size:18px;margin-bottom:16px;border-bottom:1px solid var(--gvp-border);padding-bottom:10px">
+        Personal Information
+      </h3>
+      <form method="post" class="form-grid">
+        <div class="field full">
+          <label for="name">Full Name <span class="req">*</span></label>
+          <input id="name" name="name" value="{{ user.name }}" required>
+        </div>
+
+        <div class="field full">
+          <label>Institutional Email</label>
+          <input value="{{ user.email }}" disabled style="background:#f6eee3;color:#776c62;cursor:not-allowed">
+          <small class="muted" style="font-size:11px">Email address is managed by the system administrator.</small>
+        </div>
+
+        <div class="field full">
+          <label for="department">Department / Course</label>
+          {% if user.role == 'student' %}
+          <select id="department" name="department" required>
+            <option value="">Select Faculty / Department</option>
+            {% for faculty in faculties %}
+            <option value="{{ faculty }}" {% if user.department == faculty %}selected{% endif %}>{{ faculty }}</option>
+            {% endfor %}
+          </select>
+          {% else %}
+          <input id="department" value="{{ user.department or '' }}" disabled>
+          <small class="muted">Department is managed by the administrator.</small>
+          {% endif %}
+        </div>
+
+        <div class="field full" style="border-top:1px solid var(--gvp-border);margin-top:10px;padding-top:16px">
+          <h4 style="margin:0 0 12px;font-size:16px;color:var(--gvp-maroon-dark)">Change Password (Optional)</h4>
+          <p class="muted" style="margin-top:0;font-size:12.5px">Leave blank if you do not wish to change your password.</p>
+        </div>
+
+        <div class="field full">
+          <label for="current_password">Current Password</label>
+          <input id="current_password" type="password" name="current_password" placeholder="Required only if setting a new password">
+        </div>
+
+        <div class="field">
+          <label for="new_password">New Password</label>
+          <input id="new_password" type="password" name="new_password" placeholder="At least 8 characters">
+        </div>
+
+        <div class="field">
+          <label for="confirm_new_password">Confirm New Password</label>
+          <input id="confirm_new_password" type="password" name="confirm_new_password" placeholder="Re-enter new password">
+        </div>
+
+        <div class="field full actions" style="margin-top:14px">
+          <button class="btn btn-primary" type="submit">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            Save Profile Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div>
+    <!-- Profile Card Badge -->
+    <div class="card" style="text-align:center;padding:32px 24px">
+      <div class="avatar" style="width:72px;height:72px;font-size:26px;margin:0 auto 16px;box-shadow:0 6px 18px rgba(127,60,47,0.25)">
+        {{ user.name[0]|upper }}
+      </div>
+      <h3 style="margin:0;font-size:20px">{{ user.name }}</h3>
+      <div style="margin-top:6px">
+        <span class="pill" style="padding:4px 12px;font-size:11.5px;font-weight:750">
+          {{ user.role|title }} Account
+        </span>
+      </div>
+      <div class="muted" style="margin-top:14px;font-size:13px">
+        {{ user.email }}<br>
+        Department: <b>{{ user.department or 'Campus' }}</b>
+      </div>
+      <div class="sidebar-note" style="margin-top:24px;text-align:left;background:#fcf8f0;border-color:var(--gvp-border)">
+        <span class="note-mark" style="color:var(--gvp-maroon)">✦</span>
+        <div>
+          <b style="color:var(--gvp-maroon-dark)">EMS Member</b>
+          <small style="color:var(--gvp-muted)">Registered under Gujarat Vidyapith Campus Portal</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

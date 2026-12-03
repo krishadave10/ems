@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#7f3c2f">
+  <title>{% block title %}EMS{% endblock %} | Event Management System</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="institution-brand" href="{{ url_for('dashboard') }}" aria-label="Gujarat Vidyapith Event Management System">
+        <img class="gvp-logo top-logo" src="{{ url_for('static', filename='img/gvp-logo.png') }}" alt="Gujarat Vidyapith emblem">
+        <span class="brand-copy">
+          <strong>Gujarat Vidyapith</strong>
+          <small>GUJARAT VIDYAPITH</small>
+        </span>
+        <span class="brand-divider"></span>
+        <span class="ems-copy">
+          <strong>EMS</strong>
+          <small>Event Management System</small>
+        </span>
+      </a>
+      <div class="top-actions">
+        {% if current_user %}
+          <div class="user-chip">
+            <span class="avatar">{{ current_user['name'][0]|upper }}</span>
+            <span class="user-text"><b>{{ current_user['name'] }}</b><small>{{ current_user['role']|title }}</small></span>
+          </div>
+          <a class="btn btn-outline btn-sm" href="{{ url_for('profile') }}">Profile</a>
+          <a class="btn btn-outline btn-sm" href="{{ url_for('logout') }}">Logout</a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    {% if current_user %}
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <img src="{{ url_for('static', filename='img/gvp-logo.png') }}" alt="GVP emblem">
+          <div><b>EMS Portal</b><span>Campus Events</span></div>
+        </div>
+        <div class="nav-label">Main Navigation</div>
+        <nav class="nav">
+          <a href="{{ url_for('dashboard') }}"><span class="nav-ico">⌂</span>Dashboard</a>
+          {% if current_user['role']=='admin' %}
+            <a href="{{ url_for('admin_events') }}"><span class="nav-ico">▣</span>Manage Events</a>
+            <a href="{{ url_for('admin_notifications') }}"><span class="nav-ico">✉</span>Send Notification</a>
+            <a href="{{ url_for('admin_users') }}"><span class="nav-ico">◉</span>Students & Faculty</a>
+            <a href="{{ url_for('admin_registrations') }}"><span class="nav-ico">✓</span>Registrations</a>
+            <a href="{{ url_for('admin_reports') }}"><span class="nav-ico">▥</span>Reports</a>
+          {% elif current_user['role']=='faculty' %}
+            <a href="{{ url_for('faculty_assigned_events') }}"><span class="nav-ico">▣</span>Assigned Events</a>
+            <a href="{{ url_for('faculty_review_registrations') }}"><span class="nav-ico">✓</span>Review Registrations</a>
+            <a href="{{ url_for('user_notifications') }}"><span class="nav-ico">●</span>Notifications{% if unread_notification_count %} <span class="badge badge-pending">{{ unread_notification_count }}</span>{% endif %}</a>
+          {% else %}
+            <a href="{{ url_for('student_events') }}"><span class="nav-ico">⌕</span>View Events</a>
+            <a href="{{ url_for('my_registrations') }}"><span class="nav-ico">☷</span>My Registrations</a>
+            <a href="{{ url_for('user_notifications') }}"><span class="nav-ico">●</span>Notifications{% if unread_notification_count %} <span class="badge badge-pending">{{ unread_notification_count }}</span>{% endif %}</a>
+          {% endif %}
+        </nav>
+        <div class="sidebar-note">
+          <span class="note-mark">✦</span>
+          <div><b>GVP Event Culture</b><small>Learn • Participate • Serve</small></div>
+        </div>
+      </aside>
+    {% endif %}
+
+    <main class="main">
+      {% with messages=get_flashed_messages(with_categories=true) %}
+        {% for category,message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+      <footer class="footer">
+        <div><b>Gujarat Vidyapith</b> · Event Management System</div>
+        <small>Institutional event coordination portal · {{ current_year }}</small>
+      </footer>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Notifications</h1>
+    <div class="muted">Announcements and reminders for your events.</div>
+  </div>
+</div>
+
+<div class="notification-list">
+  {% for notification in notifications %}
+    <article class="card notification-item{% if not notification.read_at %} notification-unread{% endif %}">
+      <div class="notification-heading">
+        <h2>{{ notification.title }}</h2>
+        {% if not notification.read_at %}<span class="badge badge-pending">New</span>{% endif %}
+      </div>
+      <p>{{ notification.message }}</p>
+      <div class="notification-footer">
+        <time>{{ notification.created_at }}</time>
+        {% if not notification.read_at %}
+          <form method="post" action="{{ url_for('mark_notification_read', notification_id=notification.id) }}">
+            <button type="submit" class="btn btn-secondary btn-sm">Mark as read</button>
+          </form>
+        {% else %}
+          <span class="muted">Read</span>
+        {% endif %}
+      </div>
+    </article>
+  {% else %}
+    <div class="card empty">You don't have any notifications yet.</div>
+  {% endfor %}
+</div>
+{% endblock %}

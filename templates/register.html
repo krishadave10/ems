@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Registration | Gujarat Vidyapith EMS</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="login-page">
+
+    <div class="login-container">
+
+        <div class="login-header">
+
+            <img
+                src="{{ url_for('static', filename='img/gvp-logo.png') }}"
+                alt="Gujarat Vidyapith Logo"
+                class="login-logo"
+            >
+
+            <h1>Gujarat Vidyapith</h1>
+            <p>Event Management System</p>
+
+        </div>
+
+        <div class="login-card">
+
+            <h2>Create Student Account</h2>
+
+            <p class="login-subtitle">
+                Register to participate in college events
+            </p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert {{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('register') }}">
+
+                <div class="form-group">
+                    <label for="name">Full Name</label>
+
+                    <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Enter your full name"
+                        value="{{ request.form.get('name', '') }}"
+                        required
+                        autocomplete="name"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Official College Email</label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your college email"
+                        value="{{ request.form.get('email', '') }}"
+                        pattern="^[A-Za-z0-9._%+-]+@gujaratvidyapith\.org$"
+                        title="Use your @gujaratvidyapith.org email address"
+                        required
+                        autocomplete="email"
+                    >
+                    <small>
+                        Use your @gujaratvidyapith.org email address.
+                    </small>
+                </div>
+
+                <div class="form-group">
+                    <label for="department">Department / Faculty</label>
+
+                    <select id="department" name="department" required>
+                        <option value="" disabled {% if not request.form.get('department') %}selected{% endif %}>
+                            Select your faculty
+                        </option>
+                        {% for faculty in faculties %}
+                            <option value="{{ faculty }}" {% if request.form.get('department') == faculty %}selected{% endif %}>
+                                {{ faculty }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+
+                    <input
+                        type="password"
+                        id="password"
+                        name="password"
+                        placeholder="Create a password"
+                        minlength="8"
+                        required
+                        autocomplete="new-password"
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="confirm_password">Confirm Password</label>
+
+                    <input
+                        type="password"
+                        id="confirm_password"
+                        name="confirm_password"
+                        placeholder="Re-enter your password"
+                        minlength="8"
+                        required
+                        autocomplete="new-password"
+                    >
+                </div>
+
+                <button type="submit" class="login-btn">
+                    Create Account
+                </button>
+
+            </form>
+
+            <div class="login-footer">
+                <p>
+                    Already have an account?
+                    <a href="{{ url_for('login') }}">Login Here</a>
+                </p>
+            </div>
+
+        </div>
+
+        <div class="login-bottom">
+            <p>© Gujarat Vidyapith | Event Management System</p>
+        </div>
+
+    </div>
+
+    <script>
+        const form = document.querySelector("form");
+        const password = document.getElementById("password");
+        const confirmPassword =
+            document.getElementById("confirm_password");
+
+        form.addEventListener("submit", function (event) {
+            if (password.value !== confirmPassword.value) {
+                event.preventDefault();
+                alert("Password and Confirm Password do not match.");
+                confirmPassword.focus();
+            }
+        });
+    </script>
+
+</body>
+</html>

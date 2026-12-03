@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Gujarat Vidyapith EMS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="login-page split-login-page">
+    <main class="login-container">
+        <section class="login-header" aria-label="Gujarat Vidyapith">
+            <img
+                src="{{ url_for('static', filename='img/gvp-logo.png') }}"
+                alt="Gujarat Vidyapith emblem"
+                class="login-logo"
+            >
+            <span class="login-brand-kicker">Gujarat Vidyapith</span>
+            <h1>Event Management System</h1>
+            <p class="login-brand-description">
+                One platform for event creation, registration, coordination,
+                attendance, results and feedback.
+            </p>
+            <div class="login-brand-motto" aria-label="Learn, Participate, Serve">
+                <span>Learn</span><i></i><span>Participate</span><i></i><span>Serve</span>
+            </div>
+        </section>
+
+        <section class="login-card">
+            <span class="form-eyebrow">Campus Portal</span>
+            <h2>Welcome back</h2>
+            <p class="login-subtitle">Sign in with your registered EMS account.</p>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('login') }}">
+                <div class="form-group">
+                    <label for="email">Email address</label>
+                    <div class="login-input-wrap">
+                        <span class="login-input-icon" aria-hidden="true">@</span>
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="Enter your email address"
+                            value="{{ request.form.get('email', '') }}"
+                            required
+                            autocomplete="username"
+                        >
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="login-input-wrap">
+                        <span class="login-input-icon" aria-hidden="true">•</span>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Enter your password"
+                            required
+                            autocomplete="current-password"
+                        >
+                        <button type="button" class="toggle-password" aria-label="Show password">Show</button>
+                    </div>
+                    <small>To change your password, sign in and open Profile. If forgotten, contact your EMS administrator.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="role">Login as</label>
+                    <div class="login-input-wrap">
+                        <span class="login-input-icon" aria-hidden="true">◎</span>
+                        <select id="role" name="role" required>
+                            <option value="student" {% if request.form.get('role', 'student') == 'student' %}selected{% endif %}>Student</option>
+                            <option value="faculty" {% if request.form.get('role') == 'faculty' %}selected{% endif %}>Faculty</option>
+                            <option value="admin" {% if request.form.get('role') == 'admin' %}selected{% endif %}>Administrator</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="login-btn">
+                    <span>Sign In</span><span aria-hidden="true">→</span>
+                </button>
+            </form>
+
+            <div class="login-footer">
+                <p>New to the portal? <a href="{{ url_for('register') }}">Register as Student</a></p>
+                <small>© {{ current_year }} Gujarat Vidyapith · Event Management System</small>
+            </div>
+        </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
