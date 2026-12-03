@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Assigned Events{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Assigned Events</h1>
+    <div class="muted">Events coordinated by your faculty.</div>
+  </div>
+</div>
+
+<div class="event-grid">
+  {% for e in events %}
+    <article class="event-card">
+      <div class="event-top">
+        <span class="badge badge-{{ e.status|lower }}">{{ e.status }}</span>
+        <h3>{{ e.title }}</h3>
+      </div>
+      <div class="event-body">
+        <div class="meta">
+          📅 {{ e.event_date }} · {{ e.event_time }}<br>
+          📍 {{ e.venue }}<br>
+        </div>
+        <div class="faculty-event-counts">
+          <span><b>{{ e.pending_count or 0 }}</b> Pending</span>
+          <span><b>{{ e.approved_count or 0 }}</b> Approved</span>
+        </div>
+        <a class="btn btn-primary" href="{{ url_for('faculty_event', event_id=e.id) }}">
+          Manage Event
+        </a>
+      </div>
+    </article>
+  {% else %}
+    <div class="card empty" style="grid-column:1/-1">No events assigned yet.</div>
+  {% endfor %}
+</div>
+{% endblock %}

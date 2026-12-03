@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Review Registrations{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Review Registrations</h1>
+    <div class="muted">View registration history and review requests for events coordinated by your faculty.</div>
+  </div>
+  <span class="badge badge-pending">{{ pending_count }} Pending · {{ registrations|length }} Shown</span>
+</div>
+
+<form method="get" class="card form-grid" style="margin-bottom:18px">
+  <div class="field">
+    <label for="filter-event">Event</label>
+    <select id="filter-event" name="event_id">
+      <option value="">All assigned events</option>
+      {% for event in events %}
+        <option value="{{ event.id }}" {% if filters.event_id|string == event.id|string %}selected{% endif %}>{{ event.title }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="filter-status">Status</label>
+    <select id="filter-status" name="status">
+      <option value="">All statuses</option>
+      {% for status in ['Pending', 'Approved', 'Rejected'] %}
+        <option value="{{ status }}" {% if filters.status == status %}selected{% endif %}>{{ status }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="filter-start-date">From date</label>
+    <input id="filter-start-date" type="date" name="start_date" value="{{ filters.start_date }}">
+  </div>
+  <div class="field">
+    <label for="filter-end-date">To date</label>
+    <input id="filter-end-date" type="date" name="end_date" value="{{ filters.end_date }}">
+  </div>
+  <div class="field full actions">
+    <button class="btn btn-primary" type="submit">Apply Filters</button>
+    <a class="btn btn-secondary" href="{{ url_for('faculty_review_registrations') }}">Clear</a>
+  </div>
+</form>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Event</th><th>Student</th><th>Email</th><th>Category / Choice</th><th>Registration</th><th>Team</th><th>Members / Roll Numbers</th><th>Requested</th><th>Status</th><th>Decision</th></tr>
+      </thead>
+      <tbody>
+        {% for r in registrations %}
+          <tr>
+            <td>
+              <a href="{{ url_for('faculty_event', event_id=r.event_id) }}">{{ r.event_title }}</a><br>
+              <span class="muted">{{ r.event_date }} · {{ r.event_time }}</span>
+            </td>
+            <td>{{ r.student_name }}</td>
+            <td>{{ r.email }}</td>
+            <td>{{ r.event_category }}<br>{{ r.event_activity }}</td>
+            <td>{{ 'Group' if r.registration_mode == 'Team' else 'Solo' }}</td>
+            <td>{{ r.team_name or '-' }}</td>
+            <td>{{ r.member_details or r.student_name }}</td>
+            <td>{{ r.registered_at }}</td>
+            <td><span class="badge badge-{{ r.status|lower }}">{{ r.status }}</span></td>
+            <td>
+              {% if r.status == 'Pending' %}
+              <div class="actions">
+                <form method="post" action="{{ url_for('faculty_registration_action', event_id=r.event_id, reg_id=r.id, action='approve') }}">
+                  <input type="hidden" name="return_to" value="review">
+                  <button class="btn btn-success btn-sm" type="submit">Approve</button>
+                </form>
+                <form method="post" action="{{ url_for('faculty_registration_action', event_id=r.event_id, reg_id=r.id, action='reject') }}" onsubmit="return confirm('Reject this registration?');">
+                  <input type="hidden" name="return_to" value="review">
+                  <button class="btn btn-danger btn-sm" type="submit">Reject</button>
+                </form>
+              </div>
+              {% else %}
+                -
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="10" class="empty">No registrations are available for your faculty yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

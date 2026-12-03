@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% block title %}Manage Event{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ event.title }}</h1>
+    <div class="muted">{{ event.event_date }} · {{ event.event_time }} · {{ event.venue }}</div>
+  </div>
+  <form method="post" action="{{ url_for('update_event_status', event_id=event.id) }}" class="inline-form">
+    <div class="field">
+      <label for="event-status">Event status</label>
+      <select id="event-status" name="status">
+        <option {% if event.status == 'Upcoming' %}selected{% endif %}>Upcoming</option>
+        <option {% if event.status == 'Ongoing' %}selected{% endif %}>Ongoing</option>
+        <option {% if event.status == 'Completed' %}selected{% endif %}>Completed</option>
+      </select>
+    </div>
+    <button class="btn btn-primary">Update</button>
+  </form>
+</div>
+
+<section class="card section" id="pending-registrations">
+  <div class="page-head">
+    <div>
+      <h2>Registration Requests</h2>
+      <div class="muted">Approve students who can participate, or reject requests that do not qualify.</div>
+    </div>
+    <span class="badge badge-pending">{{ pending_registrations|length }} Pending</span>
+  </div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead>
+        <tr><th>Student</th><th>Email</th><th>Event Category / Choice</th><th>Registration</th><th>Team</th><th>Members / Roll Numbers</th><th>Requested</th><th>Decision</th></tr>
+      </thead>
+      <tbody>
+        {% for r in pending_registrations %}
+          <tr>
+            <td>{{ r.student_name }}</td>
+            <td>{{ r.email }}</td>
+            <td>{{ r.event_category }}<br>{{ r.event_activity }}</td>
+            <td>{{ 'Group' if r.registration_mode == 'Team' else 'Solo' }}</td>
+            <td>{{ r.team_name or '-' }}</td>
+            <td>{{ r.member_details or r.student_name }}</td>
+            <td>{{ r.registered_at }}</td>
+            <td>
+              <div class="actions">
+                <form method="post" action="{{ url_for('faculty_registration_action', event_id=event.id, reg_id=r.id, action='approve') }}">
+                  <button class="btn btn-success btn-sm" type="submit">Approve</button>
+                </form>
+                <form method="post" action="{{ url_for('faculty_registration_action', event_id=event.id, reg_id=r.id, action='reject') }}" onsubmit="return confirm('Reject this registration?');">
+                  <button class="btn btn-danger btn-sm" type="submit">Reject</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8" class="empty">No registration requests are waiting for review.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<div class="two-col section">
+  <div>
+    <div class="card">
+      <h3>Approved Participants</h3>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Event Category / Choice</th><th>Registration</th><th>Participants / Roll Numbers</th><th>Team</th><th>Captain Email</th></tr></thead>
+          <tbody>
+            {% for p in participants %}
+              <tr><td>{{ p.event_category }}<br>{{ p.event_activity }}</td><td>{{ 'Group' if p.registration_mode == 'Team' else 'Solo' }}</td><td>{{ p.member_details or p.name }}</td><td>{{ p.team_name or '-' }}</td><td>{{ p.email }}</td></tr>
+            {% else %}
+              <tr><td colspan="5" class="empty">No approved participants yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card section">
+      <h3>Attendance</h3>
+      <form method="post" action="{{ url_for('mark_attendance', event_id=event.id) }}">
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Student</th><th>Attendance</th></tr></thead>
+            <tbody>
+              {% for p in participants %}
+                <tr>
+                  <td>{{ p.name }}</td>
+                  <td>
+                    <select name="attendance_{{ p.student_id }}" aria-label="Attendance for {{ p.name }}">
+                      <option>Present</option><option>Absent</option>
+                    </select>
+                  </td>
+                </tr>
+              {% else %}
+                <tr><td colspan="2" class="empty">Approve participants before marking attendance.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% if participants %}<button class="btn btn-primary" style="margin-top:12px">Save Attendance</button>{% endif %}
+      </form>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <h3>Post Event Update</h3>
+      <form method="post" action="{{ url_for('add_event_update', event_id=event.id) }}">
+        <div class="field"><textarea name="message" required placeholder="Schedule, venue or instruction update..."></textarea></div>
+        <button class="btn btn-primary" style="margin-top:10px">Post Update</button>
+      </form>
+      {% for u in updates %}
+        <div class="pill" style="margin:10px 0"><b>{{ u.created_at }}</b><br>{{ u.message }}</div>
+      {% else %}
+        <div class="empty">No event updates posted.</div>
+      {% endfor %}
+    </div>
+
+    <div class="card section">
+      <h3>Add Result</h3>
+      <form method="post" action="{{ url_for('add_result', event_id=event.id) }}">
+        <div class="field"><label for="position">Position</label><input id="position" name="position" placeholder="1st Prize" required></div>
+        <div class="field" style="margin-top:10px">
+          <label for="winner">Winner</label>
+          <select id="winner" name="winner" required>
+            <option value="">Select an approved winner</option>
+            {% for p in participants %}
+              <option value="student:{{ p.student_id }}">{{ p.name }}{% if p.team_name %} - {{ p.team_name }}{% endif %}</option>
+            {% endfor %}
+            {% for team in teams %}
+              <option value="team:{{ team.id }}">{{ team.team_name }} (Team)</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field" style="margin-top:10px"><label for="remarks">Remarks</label><input id="remarks" name="remarks"></div>
+        <button class="btn btn-primary" style="margin-top:10px">Add Result</button>
+      </form>
+    </div>
+
+    <div class="card section">
+      <h3>Results</h3>
+      {% for r in results %}
+        <div class="pill" style="margin:8px 0">
+          {{ r.position }} — {{ r.student_name or r.team_name or 'Winner' }}
+          {% if r.remarks %}<div class="muted">{{ r.remarks }}</div>{% endif %}
+        </div>
+      {% else %}
+        <div class="empty">No results added.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

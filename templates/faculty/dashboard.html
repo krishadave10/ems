@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Faculty Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Welcome, {{ faculty.name }}</h1>
+    <div class="muted">{{ faculty.department }} · {{ faculty.email }}</div>
+  </div>
+  <div class="actions">
+    <a class="btn btn-secondary" href="{{ url_for('faculty_assigned_events') }}">Assigned Events</a>
+    <a class="btn btn-primary" href="{{ url_for('faculty_review_registrations') }}">Review Registrations</a>
+  </div>
+</div>
+
+<div class="grid faculty-overview-grid section">
+  <div class="card kpi">
+    <div><div class="stat-label">Events for your faculty</div><div class="stat">{{ overview.events }}</div></div>
+    <div class="kpi-icon">📅</div>
+  </div>
+  <div class="card kpi">
+    <div><div class="stat-label">Registrations to review</div><div class="stat">{{ overview.pending }}</div></div>
+    <div class="kpi-icon">⏳</div>
+  </div>
+  <div class="card kpi">
+    <div><div class="stat-label">Approved registrations</div><div class="stat">{{ overview.approved }}</div></div>
+    <div class="kpi-icon">✓</div>
+  </div>
+  <div class="card kpi">
+    <div><div class="stat-label">Rejected registrations</div><div class="stat">{{ overview.rejected }}</div></div>
+    <div class="kpi-icon">✕</div>
+  </div>
+  <div class="card kpi">
+    <div><div class="stat-label">Updates you shared</div><div class="stat">{{ overview.updates }}</div></div>
+    <div class="kpi-icon">✎</div>
+  </div>
+</div>
+
+<div class="section page-head">
+  <div>
+    <h2>Faculty Overview</h2>
+    <div class="muted">Your assigned events and registration activity at a glance.</div>
+  </div>
+</div>
+{% endblock %}
